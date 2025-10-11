@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AidMatch AI - Connecting Donors and Recipients</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) for a clean look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* Using Inter as the default font */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* A simple class to hide/show pages */
+        .page {
+            display: none;
+        }
+        .active-page {
+            display: block;
+        }
+        /* Custom class for active navigation link */
+        .active-nav-link {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="font-bold text-2xl text-indigo-600 nav-link" data-page="home">AidMatch AI</a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium nav-link" data-page="home">Home</a>
+                        <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium nav-link" data-page="dashboard">Dashboard</a>
+                        <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium nav-link" data-page="donor">I Want to Help</a>
+                        <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium nav-link" data-page="recipient">I Need Help</a>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button id="mobile-menu-button" type="button" class="bg-gray-100 inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-white" aria-controls="mobile-menu" aria-expanded="false">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu, show/hide based on menu state. -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium nav-link" data-page="home">Home</a>
+                <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium nav-link" data-page="dashboard">Dashboard</a>
+                <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium nav-link" data-page="donor">I Want to Help</a>
+                <a href="#" class="text-gray-600 hover:bg-indigo-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium nav-link" data-page="recipient">I Need Help</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        
+        <!-- Home Page Section -->
+        <div id="home" class="page active-page px-4 py-6 sm:px-0">
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden bg-gradient-to-br from-indigo-50 to-white">
+                <div class="p-8 sm:p-12 text-center">
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-4">Connecting Compassion with Need</h1>
+                    <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-8">Our mission is to fight poverty by creating a transparent bridge between those who want to help and those who are in need. Join us in making a direct impact.</p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <button class="w-full sm:w-auto nav-link bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition duration-300 shadow-lg transform hover:scale-105" data-page="donor">I Want to Help</button>
+                        <button class="w-full sm:w-auto nav-link bg-green-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-600 transition duration-300 shadow-lg transform hover:scale-105" data-page="recipient">I Need Help</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- "I Want to Help" (Donor) Page Section -->
+        <div id="donor" class="page px-4 py-6 sm:px-0">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold text-center mb-6">Donor Information</h2>
+                <form id="donor-form" class="space-y-6">
+                    <div>
+                        <label for="donor-name" class="block text-gray-700 text-sm font-medium mb-2">Full Name</label>
+                        <input type="text" id="donor-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Rohan Kumar" required>
+                    </div>
+                    <div>
+                        <label for="donor-location" class="block text-gray-700 text-sm font-medium mb-2">Location (City, State)</label>
+                        <input type="text" id="donor-location" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Mumbai, Maharashtra" required>
+                    </div>
+                    <div>
+                        <label for="aid-type" class="block text-gray-700 text-sm font-medium mb-2">Type of Aid</label>
+                        <select id="aid-type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                            <option value="" disabled selected>Select Type of Aid</option>
+                            <option value="Food">Food / Groceries</option><option value="Clothes">Clothes</option><option value="Money">Financial Aid</option><option value="Shelter">Shelter</option><option value="Education">Educational Support</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="urgency" class="block text-gray-700 text-sm font-medium mb-2">Urgency Level</label>
+                        <select id="urgency" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                            <option value="" disabled selected>Select Urgency Level</option>
+                            <option value="Low">Low (Within a month)</option><option value="Medium">Medium (Within a week)</option><option value="High">High (ASAP)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-md hover:bg-indigo-700 transition duration-300 shadow-md disabled:bg-indigo-400">Submit My Offer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- "I Need Help" (Recipient) Page Section -->
+        <div id="recipient" class="page px-4 py-6 sm:px-0">
+             <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold text-center mb-6">Recipient Information</h2>
+                <form id="recipient-form" class="space-y-6">
+                    <div>
+                        <label for="recipient-name" class="block text-gray-700 text-sm font-medium mb-2">Full Name</label>
+                        <input type="text" id="recipient-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Priya Sharma" required>
+                    </div>
+                    <div>
+                         <label for="recipient-location" class="block text-gray-700 text-sm font-medium mb-2">Location (City, State)</label>
+                        <input type="text" id="recipient-location" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Delhi, Delhi" required>
+                    </div>
+                    <div>
+                        <label for="need-type" class="block text-gray-700 text-sm font-medium mb-2">Describe Your Need</label>
+                        <input type="text" id="need-type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Warm clothes for winter" required>
+                    </div>
+                    <button type="submit" class="w-full bg-green-500 text-white font-bold py-3 px-4 rounded-md hover:bg-green-600 transition duration-300 shadow-md disabled:bg-green-400">Submit My Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Page Section -->
+        <div id="dashboard" class="page px-4 py-6 sm:px-0 space-y-12">
+            <div>
+                <h2 class="text-3xl font-bold text-center mb-6">Available Donations</h2>
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Donor</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Aid & Urgency</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Date Added</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Status</th>
+                    </tr></thead><tbody id="donors-table-body" class="bg-white divide-y divide-gray-200">
+                        <tr><td colspan="4" class="text-center p-4 text-gray-500">Loading donations...</td></tr>
+                    </tbody></table></div>
+                </div>
+                <p id="empty-donors-msg" class="text-center text-gray-500 mt-4 hidden">No available donations at the moment.</p>
+            </div>
+            <div>
+                <h2 class="text-3xl font-bold text-center mb-6">Open Requests for Help</h2>
+                 <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Recipient</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Need</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Date Added</th>
+                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Status</th>
+                    </tr></thead><tbody id="recipients-table-body" class="bg-white divide-y divide-gray-200">
+                        <tr><td colspan="4" class="text-center p-4 text-gray-500">Loading requests...</td></tr>
+                    </tbody></table></div>
+                </div>
+                <p id="empty-recipients-msg" class="text-center text-gray-500 mt-4 hidden">No open requests at the moment.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-md hidden transition-transform transform translate-x-full">
+        <p id="toast-message"></p>
+    </div>
+    
+    <script type="module">
+        const { createClient } = supabase;
+
+        // --- Supabase Configuration ---
+        const supabaseUrl = 'https://xofrxmrusbkmdqnmxdov.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvZnJ4bXJ1c2JrbWRxbm14ZG92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAxMjMyNzQsImV4cCI6MjA3NTY5OTI3NH0.9t0ycciir8WC2ctwClnupG4VkYq23EdVeXYTwZosWWg';
+        
+        const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.className = `fixed top-5 right-5 text-white py-2 px-4 rounded-lg shadow-md transition-transform transform`;
+            toast.classList.add(isError ? 'bg-red-500' : 'bg-green-500');
+            toast.classList.remove('hidden', 'translate-x-full');
+            toast.classList.add('translate-x-0');
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.toggle('active-page', p.id === pageId));
+            navLinks.forEach(link => {
+                link.classList.toggle('active-nav-link', link.dataset.page === pageId && !link.classList.contains('font-bold'));
+            });
+            mobileMenu.classList.add('hidden');
+            mobileMenuButton.querySelector('svg.block').classList.remove('hidden');
+            mobileMenuButton.querySelector('svg.hidden').classList.add('hidden');
+        }
+
+        function formatTimestamp(isoString) {
+            if (!isoString) return 'N/A';
+            return new Date(isoString).toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+        }
+
+        async function handleFormSubmit(e, type) {
+            e.preventDefault();
+            const form = e.target;
+            const button = form.querySelector('button[type="submit"]');
+
+            // Manual validation for select dropdowns
+            if (type === 'donor') {
+                if (form.querySelector('#aid-type').value === "") {
+                    showToast('Please select a type of aid.', true);
+                    return; // Stop the function
+                }
+                if (form.querySelector('#urgency').value === "") {
+                    showToast('Please select an urgency level.', true);
+                    return; // Stop the function
+                }
+            }
+
+            const originalButtonText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = `<span class="animate-pulse">Submitting...</span>`;
+
+            let dataToInsert;
+            let tableName;
+
+            if (type === 'donor') {
+                tableName = 'donors';
+                dataToInsert = {
+                    name: form.querySelector('#donor-name').value,
+                    location: form.querySelector('#donor-location').value,
+                    aid_type: form.querySelector('#aid-type').value,
+                    urgency: form.querySelector('#urgency').value,
+                };
+            } else {
+                tableName = 'recipients';
+                dataToInsert = {
+                    name: form.querySelector('#recipient-name').value,
+                    location: form.querySelector('#recipient-location').value,
+                    need_type: form.querySelector('#need-type').value,
+                };
+            }
+
+            const { error } = await supabaseClient.from(tableName).insert(dataToInsert);
+
+            button.disabled = false;
+            button.innerHTML = originalButtonText;
+
+            if (error) {
+                console.error(`Error adding ${type}:`, error);
+                showToast(`Could not submit ${type === 'donor' ? 'offer' : 'request'}. Check column names in your Supabase table.`, true);
+            } else {
+                showToast(type === 'donor' ? 'Thank you! Your donation offer is now live.' : 'Your request is live.');
+                form.reset();
+                showPage('dashboard');
+            }
+        }
+        
+        function renderDonors(donors) {
+            const tbody = document.getElementById('donors-table-body');
+            const emptyMsg = document.getElementById('empty-donors-msg');
+            tbody.innerHTML = '';
+            emptyMsg.classList.toggle('hidden', donors.length > 0);
+            
+            donors.forEach(d => {
+                tbody.innerHTML += `<tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><div class="text-sm font-medium text-gray-900">${d.name}</div><div class="text-sm text-gray-500">${d.location}</div></td>
+                    <td class="px-6 py-4"><div class="text-sm text-gray-900">${d.aid_type}</div><div class="text-sm text-gray-500">${d.urgency} Urgency</div></td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${formatTimestamp(d.created_at)}</td>
+                    <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Available</span></td>
+                </tr>`;
+            });
+        }
+
+        function renderRecipients(recipients) {
+            const tbody = document.getElementById('recipients-table-body');
+            const emptyMsg = document.getElementById('empty-recipients-msg');
+            tbody.innerHTML = '';
+            emptyMsg.classList.toggle('hidden', recipients.length > 0);
+
+            recipients.forEach(r => {
+                tbody.innerHTML += `<tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4"><div class="text-sm font-medium text-gray-900">${r.name}</div><div class="text-sm text-gray-500">${r.location}</div></td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${r.need_type}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${formatTimestamp(r.created_at)}</td>
+                    <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span></td>
+                </tr>`;
+            });
+        }
+
+        async function fetchAndRenderInitialData() {
+            // Fetch donors
+            const { data: donors, error: donorsError } = await supabaseClient.from('donors').select('*').order('created_at', { ascending: false });
+            if (donorsError) {
+                console.error("Error fetching donors:", donorsError);
+                if (donorsError.code === 'PGRST205') {
+                    document.getElementById('donors-table-body').innerHTML = `<tr><td colspan="4" class="text-center p-4 text-red-600 font-medium">Error: The 'donors' table was not found. Please follow the Supabase setup instructions at the bottom of the HTML file.</td></tr>`;
+                }
+            } else {
+                renderDonors(donors);
+            }
+
+            // Fetch recipients
+            const { data: recipients, error: recipientsError } = await supabaseClient.from('recipients').select('*').order('created_at', { ascending: false });
+            if (recipientsError) {
+                console.error("Error fetching recipients:", recipientsError);
+                 if (recipientsError.code === 'PGRST205') {
+                    document.getElementById('recipients-table-body').innerHTML = `<tr><td colspan="4" class="text-center p-4 text-red-600 font-medium">Error: The 'recipients' table was not found. Please follow the Supabase setup instructions at the bottom of the HTML file.</td></tr>`;
+                }
+            } else {
+                renderRecipients(recipients);
+            }
+        }
+
+        function startRealtimeSubscriptions() {
+            supabaseClient.channel('public:donors')
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'donors' }, payload => {
+                console.log('Donor change received!', payload);
+                fetchAndRenderInitialData(); // Just refetch all data on any change for simplicity
+              })
+              .subscribe();
+
+            supabaseClient.channel('public:recipients')
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'recipients' }, payload => {
+                console.log('Recipient change received!', payload);
+                fetchAndRenderInitialData();
+              })
+              .subscribe();
+        }
+
+        function startApp() {
+            navLinks.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); showPage(e.currentTarget.dataset.page); }));
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                mobileMenuButton.querySelectorAll('svg').forEach(s => s.classList.toggle('hidden'));
+            });
+
+            document.getElementById('donor-form').addEventListener('submit', (e) => handleFormSubmit(e, 'donor'));
+            document.getElementById('recipient-form').addEventListener('submit', (e) => handleFormSubmit(e, 'recipient'));
+            
+            fetchAndRenderInitialData();
+            startRealtimeSubscriptions();
+
+            showPage('home');
+            console.log("App Initialized with Supabase");
+        }
+
+        document.addEventListener('DOMContentLoaded', startApp);
+
+
+            
+    </script>
+</body>
+</html>
+
